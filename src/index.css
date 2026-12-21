@@ -1,0 +1,184 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --realize-crimson: #D60008;
+    --realize-crimson-dark: #8A0005;
+    --realize-charcoal: #141416;
+    --realize-charcoal-elevated: #1E1E22;
+    --realize-surface: #F5F5F3;
+    --realize-paper: #FFFFFF;
+    --realize-ink: #18181B;
+    --realize-border: #D4D4D8;
+  }
+
+  html {
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #F5F5F3;
+    color: #18181B;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: #F5F5F3;
+    color: #18181B;
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: 'Archivo', 'IBM Plex Sans', sans-serif;
+    letter-spacing: -0.015em;
+  }
+
+  code,
+  pre,
+  kbd,
+  samp {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #D60008;
+    outline-offset: 1px;
+  }
+}
+
+/* Typography & Numeric Precision Utilities */
+.font-display {
+  font-family: 'Archivo', 'IBM Plex Sans', sans-serif;
+}
+
+.font-sans {
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-mono,
+.tabular-nums {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile ACM & Industrial Structural Surfaces (Zero AI Slop) */
+.acm-fascia {
+  background-color: #141416;
+  background-image:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.acm-crimson-panel {
+  background-color: #B80007;
+  background-image: linear-gradient(135deg, #D60008 0%, #B80007 58%, #8A0005 58.2%, #750004 100%);
+}
+
+.crimson-accent-left {
+  border-left: 3px solid #D60008;
+}
+
+/* Crisp Industrial Scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #ECECEA;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #A1A1AA;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #71717A;
+}
+
+.dark-scroll::-webkit-scrollbar-track {
+  background: #141416;
+}
+
+.dark-scroll::-webkit-scrollbar-thumb {
+  background: #3F3F46;
+}
+
+/* Tactile PIN Error Feedback */
+@keyframes realize-pin-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-7px);
+  }
+  40% {
+    transform: translateX(7px);
+  }
+  60% {
+    transform: translateX(-5px);
+  }
+  80% {
+    transform: translateX(5px);
+  }
+}
+
+.animate-pin-shake {
+  animation: realize-pin-shake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+/* Shop-Floor A4 Print Rules (Ordem de Serviço / Ficha de Produção) */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  body.printing-os-mode *,
+  body:has(#printable-work-order) * {
+    visibility: hidden !important;
+  }
+
+  body.printing-os-mode #printable-work-order,
+  body.printing-os-mode #printable-work-order *,
+  body:has(#printable-work-order) #printable-work-order,
+  body:has(#printable-work-order) #printable-work-order * {
+    visibility: visible !important;
+  }
+
+  body.printing-os-mode #printable-work-order,
+  body:has(#printable-work-order) #printable-work-order {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    overflow: visible !important;
+  }
+}
