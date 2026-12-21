@@ -1,6 +1,6 @@
 import React from 'react';
 import { Calendar, CheckCircle2, Clock, Flame, Ruler, User } from 'lucide-react';
-import { KanbanOrder } from '../types/kanban';
+import { KanbanOrder, OrderCategory } from '../types/kanban';
 import { formatBRL, getDeliveryBadge, getPaymentStatus } from '../utils/kanbanHelpers';
 
 interface KanbanCardProps {
@@ -8,6 +8,15 @@ interface KanbanCardProps {
   onSelect: (order: KanbanOrder) => void;
   onDragStart: (e: React.DragEvent<HTMLDivElement>, orderId: string) => void;
 }
+
+const SHORT_CATEGORY: Record<OrderCategory, string> = {
+  'Fachada & ACM': 'ACM & Fachada',
+  'Lona & Banner': 'Lona',
+  'Adesivo & Plotagem': 'Adesivo',
+  'Acrílico & MDF (Laser)': 'Laser / MDF',
+  'Placas & Sinalização': 'Placas',
+  Brindes: 'Brindes',
+};
 
 export const KanbanCard: React.FC<KanbanCardProps> = ({ order, onSelect, onDragStart }) => {
   const pay = getPaymentStatus(order);
@@ -34,19 +43,19 @@ export const KanbanCard: React.FC<KanbanCardProps> = ({ order, onSelect, onDragS
       }}
       className="kanban-card-transition animate-card-in group relative rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:border-zinc-300/90 focus:outline-none focus:ring-2 focus:ring-[#D60008]/30 cursor-pointer select-none"
     >
-      {/* Top Row: Category + Delivery Pill */}
-      <div className="flex items-center justify-between gap-2">
+      {/* Top Row: Code + Short Category + Delivery Pill */}
+      <div className="flex items-center justify-between gap-1.5">
         <div className="flex items-center gap-1.5 min-w-0">
-          <span className="font-mono text-[11px] font-semibold text-zinc-400">
+          <span className="font-mono text-[11px] font-semibold text-zinc-400 shrink-0">
             {order.code}
           </span>
-          <span className="truncate rounded-lg bg-zinc-100 px-2 py-0.5 text-[11px] font-semibold text-zinc-600">
-            {order.category}
+          <span className="whitespace-nowrap rounded-lg bg-zinc-100 px-2 py-0.5 text-[11px] font-semibold text-zinc-600">
+            {SHORT_CATEGORY[order.category] || order.category}
           </span>
           {order.urgent && order.stage !== 'entregue' && (
             <span
               title="Pedido urgente"
-              className="inline-flex items-center rounded-md bg-red-50 px-1.5 py-0.5 text-[10px] font-bold text-[#D60008]"
+              className="inline-flex shrink-0 items-center rounded-md bg-red-50 px-1.5 py-0.5 text-[10px] font-bold text-[#D60008]"
             >
               <Flame className="h-3 w-3" />
             </span>
@@ -54,7 +63,7 @@ export const KanbanCard: React.FC<KanbanCardProps> = ({ order, onSelect, onDragS
         </div>
 
         <span
-          className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-semibold ${
+          className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-semibold ${
             delivery.tone === 'overdue'
               ? 'bg-red-50 text-[#D60008]'
               : delivery.tone === 'today'
@@ -84,14 +93,14 @@ export const KanbanCard: React.FC<KanbanCardProps> = ({ order, onSelect, onDragS
       </div>
 
       {/* Dimensions & Responsible subtle chips */}
-      <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[11px] text-zinc-500">
+      <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-500">
         {order.dimensions && (
-          <span className="inline-flex items-center gap-1 rounded-md bg-zinc-50 px-2 py-0.5 border border-zinc-200/60">
+          <span className="inline-flex items-center gap-1 rounded-lg bg-zinc-50 px-2 py-0.5 border border-zinc-200/60">
             <Ruler className="h-3 w-3 text-zinc-400" />
             {order.dimensions}
           </span>
         )}
-        <span className="inline-flex items-center gap-1 rounded-md bg-zinc-50 px-2 py-0.5 border border-zinc-200/60">
+        <span className="inline-flex items-center gap-1 rounded-lg bg-zinc-50 px-2 py-0.5 border border-zinc-200/60">
           <User className="h-3 w-3 text-zinc-400" />
           {firstName}
         </span>
@@ -114,21 +123,21 @@ export const KanbanCard: React.FC<KanbanCardProps> = ({ order, onSelect, onDragS
         </div>
       )}
 
-      {/* Footer: Value & 50% Deposit Pill */}
-      <div className="mt-3.5 flex items-center justify-between border-t border-zinc-100 pt-3">
-        <div>
-          <span className="font-mono text-sm font-bold text-zinc-900 tabular-nums">
+      {/* Footer: Value & Single-Line 50% Deposit Pill */}
+      <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-zinc-100 pt-3">
+        <div className="min-w-0">
+          <div className="font-mono text-sm font-bold text-zinc-900 tabular-nums leading-tight">
             {formatBRL(order.totalValue, true)}
-          </span>
+          </div>
           {pay.remaining > 0 && order.paidValue > 0 && (
-            <span className="ml-1.5 text-[11px] text-zinc-400 tabular-nums">
-              (falta {formatBRL(pay.remaining, true)})
-            </span>
+            <div className="mt-0.5 text-[11px] text-zinc-400 tabular-nums leading-tight">
+              falta {formatBRL(pay.remaining, true)}
+            </div>
           )}
         </div>
 
         <span
-          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors ${
+          className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors ${
             pay.kind === 'quitado'
               ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80'
               : pay.kind === 'sinal_ok'

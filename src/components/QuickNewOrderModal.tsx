@@ -147,11 +147,11 @@ export const QuickNewOrderModal: React.FC<QuickNewOrderModalProps> = ({
       <div
         role="dialog"
         aria-modal="true"
-        className={`relative z-10 w-full max-w-lg overflow-hidden rounded-3xl border border-zinc-200/80 bg-white shadow-2xl ${
+        className={`relative z-10 flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-zinc-200/80 bg-white shadow-2xl ${
           isClosing ? 'animate-modal-out' : 'animate-modal-in'
         }`}
       >
-        <div className="flex items-center justify-between border-b border-zinc-100 px-6 py-4">
+        <div className="flex shrink-0 items-center justify-between border-b border-zinc-100 px-6 py-3.5">
           <div>
             <h2 className="text-lg font-extrabold text-zinc-900">Novo Pedido</h2>
             <p className="text-xs text-zinc-400">
@@ -167,7 +167,8 @@ export const QuickNewOrderModal: React.FC<QuickNewOrderModalProps> = ({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="max-h-[82vh] overflow-y-auto px-6 py-5 space-y-4">
+        <form onSubmit={handleSubmit} className="flex flex-1 flex-col overflow-hidden">
+          <div className="flex-1 overflow-y-auto px-6 py-4 space-y-3.5">
           {/* Category Chips */}
           <div>
             <label className="mb-1.5 block text-xs font-bold text-zinc-500">
@@ -395,18 +396,20 @@ export const QuickNewOrderModal: React.FC<QuickNewOrderModalProps> = ({
             </button>
           </div>
 
-          {/* Submit */}
-          <div className="flex items-center justify-end gap-2 pt-2">
+          </div>
+
+          {/* Sticky Submit Footer */}
+          <div className="flex shrink-0 items-center justify-end gap-2 border-t border-zinc-100 bg-zinc-50/70 px-6 py-3.5">
             <button
               type="button"
               onClick={triggerClose}
-              className="rounded-xl px-4 py-2.5 text-xs font-bold text-zinc-500 hover:bg-zinc-100 transition-colors cursor-pointer"
+              className="rounded-xl px-4 py-2 text-xs font-bold text-zinc-500 hover:bg-zinc-200/60 transition-colors cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#D60008] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#B80007] active:scale-[0.98] transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#D60008] px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#B80007] active:scale-[0.98] transition-all cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               Criar Pedido

@@ -104,10 +104,10 @@ export function getDeliveryBadge(dueDate: string, stage: KanbanStage): DeliveryB
     return { label: 'Sem prazo', tone: 'upcoming' };
   }
   if (dueDate < today && stage !== 'pronto') {
-    return { label: `Atrasado (${formatDateShort(dueDate)})`, tone: 'overdue' };
+    return { label: 'Atrasado', tone: 'overdue' };
   }
   if (dueDate === today) {
-    return { label: 'Entrega Hoje', tone: 'today' };
+    return { label: 'Hoje', tone: 'today' };
   }
 
   const tomorrowDate = new Date();
