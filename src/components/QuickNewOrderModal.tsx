@@ -1,0 +1,419 @@
+import React, { useEffect, useState } from 'react';
+import { Flame, Plus, X } from 'lucide-react';
+import {
+  KanbanOrder,
+  KanbanStage,
+  ORDER_CATEGORIES,
+  OrderCategory,
+  PaymentMethodSimple,
+} from '../types/kanban';
+import {
+  DEFAULT_CHECKLIST_BY_CATEGORY,
+  offsetDaysISO,
+  todayISO,
+} from '../data/kanbanSeed';
+import { formatBRL } from '../utils/kanbanHelpers';
+
+interface QuickNewOrderModalProps {
+  isOpen: boolean;
+  teamMembers: string[];
+  nextCodeNumber: number;
+  onClose: () => void;
+  onCreate: (newOrder: KanbanOrder) => void;
+}
+
+type DepositChoice = 'zero' | 'half' | 'full';
+
+export const QuickNewOrderModal: React.FC<QuickNewOrderModalProps> = ({
+  isOpen,
+  teamMembers,
+  nextCodeNumber,
+  onClose,
+  onCreate,
+}) => {
+  const [isClosing, setIsClosing] = useState(false);
+  const [category, setCategory] = useState<OrderCategory>('Fachada & ACM');
+  const [clientName, setClientName] = useState('');
+  const [clientPhone, setClientPhone] = useState('');
+  const [title, setTitle] = useState('');
+  const [dimensions, setDimensions] = useState('');
+  const [dueDate, setDueDate] = useState(offsetDaysISO(3));
+  const [responsible, setResponsible] = useState(teamMembers[0] || 'Equipe');
+  const [totalInput, setTotalInput] = useState('');
+  const [depositChoice, setDepositChoice] = useState<DepositChoice>('half');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethodSimple>('PIX');
+  const [urgent, setUrgent] = useState(false);
+  const [notes, setNotes] = useState('');
+
+  useEffect(() => {
+    if (isOpen) {
+      setIsClosing(false);
+      setClientName('');
+      setClientPhone('');
+      setTitle('');
+      setDimensions('');
+      setDueDate(offsetDaysISO(3));
+      setTotalInput('');
+      setDepositChoice('half');
+      setPaymentMethod('PIX');
+      setUrgent(false);
+      setNotes('');
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') triggerClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen]);
+
+  if (!isOpen) return null;
+
+  const triggerClose = () => {
+    setIsClosing(true);
+    setTimeout(() => {
+      onClose();
+      setIsClosing(false);
+    }, 165);
+  };
+
+  const handleCategoryChange = (cat: OrderCategory) => {
+    setCategory(cat);
+    const matchMember =
+      cat === 'Fachada & ACM'
+        ? teamMembers.find((m) => m.includes('ACM'))
+        : cat === 'Lona & Banner' || cat === 'Adesivo & Plotagem'
+        ? teamMembers.find((m) => m.includes('Impressão'))
+        : cat === 'Acrílico & MDF (Laser)'
+        ? teamMembers.find((m) => m.includes('Laser'))
+        : undefined;
+    if (matchMember) setResponsible(matchMember);
+  };
+
+  const totalVal = Math.max(0, Number(totalInput.replace(',', '.')) || 0);
+  const halfVal = Number((totalVal / 2).toFixed(2));
+  const paidVal =
+    depositChoice === 'full' ? totalVal : depositChoice === 'half' ? halfVal : 0;
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!clientName.trim() || !title.trim()) return;
+
+    const autoStage: KanbanStage =
+      depositChoice === 'zero' ? 'orcamento' : 'fila';
+
+    const steps = DEFAULT_CHECKLIST_BY_CATEGORY[category].map((text, idx) => ({
+      id: `chk-${Date.now()}-${idx}`,
+      text,
+      done: false,
+    }));
+
+    const order: KanbanOrder = {
+      id: `ord-${Date.now().toString(36)}`,
+      code: `#${nextCodeNumber}`,
+      createdAt: todayISO(),
+      dueDate: dueDate || todayISO(),
+      clientName: clientName.trim(),
+      clientPhone: clientPhone.trim(),
+      title: title.trim(),
+      category,
+      dimensions: dimensions.trim(),
+      responsible,
+      stage: autoStage,
+      totalValue: totalVal,
+      paidValue: paidVal,
+      paymentMethod,
+      urgent,
+      notes: notes.trim(),
+      checklist: steps,
+    };
+
+    onCreate(order);
+    triggerClose();
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div
+        onClick={triggerClose}
+        className={`fixed inset-0 bg-zinc-950/40 backdrop-blur-[2px] ${
+          isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'
+        }`}
+      />
+
+      <div
+        role="dialog"
+        aria-modal="true"
+        className={`relative z-10 w-full max-w-lg overflow-hidden rounded-3xl border border-zinc-200/80 bg-white shadow-2xl ${
+          isClosing ? 'animate-modal-out' : 'animate-modal-in'
+        }`}
+      >
+        <div className="flex items-center justify-between border-b border-zinc-100 px-6 py-4">
+          <div>
+            <h2 className="text-lg font-extrabold text-zinc-900">Novo Pedido</h2>
+            <p className="text-xs text-zinc-400">
+              Preencha o básico e ele já entra direto no quadro
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={triggerClose}
+            className="rounded-xl p-2 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 transition-colors cursor-pointer"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="max-h-[82vh] overflow-y-auto px-6 py-5 space-y-4">
+          {/* Category Chips */}
+          <div>
+            <label className="mb-1.5 block text-xs font-bold text-zinc-500">
+              Tipo de Serviço
+            </label>
+            <div className="flex flex-wrap gap-1.5">
+              {ORDER_CATEGORIES.map((cat) => {
+                const active = category === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => handleCategoryChange(cat)}
+                    className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                      active
+                        ? 'bg-[#D60008] text-white shadow-xs'
+                        : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200/80'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Client + WhatsApp */}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-bold text-zinc-600">
+                Cliente *
+              </label>
+              <input
+                type="text"
+                required
+                autoFocus
+                value={clientName}
+                onChange={(e) => setClientName(e.target.value)}
+                placeholder="Ex: Farmácia Vale Saúde"
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 text-sm font-medium text-zinc-900 focus:border-zinc-400 focus:bg-white focus:outline-none transition-colors"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-bold text-zinc-600">
+                WhatsApp
+              </label>
+              <input
+                type="text"
+                value={clientPhone}
+                onChange={(e) => setClientPhone(e.target.value)}
+                placeholder="(74) 99999-0000"
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 font-mono text-sm text-zinc-900 focus:border-zinc-400 focus:bg-white focus:outline-none transition-colors"
+              />
+            </div>
+          </div>
+
+          {/* Service Description & Dimensions */}
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-xs font-bold text-zinc-600">
+                O que vai ser feito? *
+              </label>
+              <input
+                type="text"
+                required
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Ex: Fachada ACM + Letra Caixa"
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 text-sm font-medium text-zinc-900 focus:border-zinc-400 focus:bg-white focus:outline-none transition-colors"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-bold text-zinc-600">
+                Medidas / Qtd.
+              </label>
+              <input
+                type="text"
+                value={dimensions}
+                onChange={(e) => setDimensions(e.target.value)}
+                placeholder="Ex: 4,0 x 1,5 m"
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 text-sm text-zinc-900 focus:border-zinc-400 focus:bg-white focus:outline-none transition-colors"
+              />
+            </div>
+          </div>
+
+          {/* Delivery Date & Responsible */}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-bold text-zinc-600">
+                Dia da Entrega
+              </label>
+              <input
+                type="date"
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2 font-mono text-sm font-semibold text-zinc-900 focus:border-zinc-400 focus:bg-white focus:outline-none transition-colors"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-bold text-zinc-600">
+                Responsável
+              </label>
+              <select
+                value={responsible}
+                onChange={(e) => setResponsible(e.target.value)}
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 text-sm font-semibold text-zinc-900 focus:border-zinc-400 focus:bg-white focus:outline-none transition-colors cursor-pointer"
+              >
+                {teamMembers.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Value & 50% Deposit Selector */}
+          <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/80 p-4 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex-1">
+                <label className="mb-1 block text-xs font-bold text-zinc-600">
+                  Valor Total do Pedido (R$)
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={totalInput}
+                  onChange={(e) => setTotalInput(e.target.value)}
+                  placeholder="0,00"
+                  className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2 font-mono text-base font-bold text-zinc-900 focus:border-[#D60008] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-bold text-zinc-600">
+                  Forma
+                </label>
+                <select
+                  value={paymentMethod}
+                  onChange={(e) =>
+                    setPaymentMethod(e.target.value as PaymentMethodSimple)
+                  }
+                  className="rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs font-bold text-zinc-700 focus:outline-none cursor-pointer"
+                >
+                  <option value="PIX">PIX</option>
+                  <option value="Cartão">Cartão</option>
+                  <option value="Dinheiro">Dinheiro</option>
+                  <option value="Boleto">Boleto</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={() => setDepositChoice('zero')}
+                className={`rounded-xl py-2 px-2 text-xs font-bold transition-all cursor-pointer ${
+                  depositChoice === 'zero'
+                    ? 'bg-zinc-900 text-white shadow-xs'
+                    : 'bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-100'
+                }`}
+              >
+                Falta Sinal
+                <span className="block font-mono text-[10px] font-normal opacity-80">
+                  R$ 0
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setDepositChoice('half')}
+                className={`rounded-xl py-2 px-2 text-xs font-bold transition-all cursor-pointer ${
+                  depositChoice === 'half'
+                    ? 'bg-sky-600 text-white shadow-xs'
+                    : 'bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-100'
+                }`}
+              >
+                Pagou 50%
+                <span className="block font-mono text-[10px] font-normal opacity-90">
+                  {formatBRL(halfVal)}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setDepositChoice('full')}
+                className={`rounded-xl py-2 px-2 text-xs font-bold transition-all cursor-pointer ${
+                  depositChoice === 'full'
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-100'
+                }`}
+              >
+                Pago 100%
+                <span className="block font-mono text-[10px] font-normal opacity-90">
+                  {formatBRL(totalVal)}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* Optional Note + Urgent Toggle */}
+          <div className="flex items-center gap-3">
+            <input
+              type="text"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Observação rápida (opcional)..."
+              className="flex-1 rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2 text-xs text-zinc-800 focus:border-zinc-400 focus:bg-white focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => setUrgent((u) => !u)}
+              className={`inline-flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-bold transition-all cursor-pointer ${
+                urgent
+                  ? 'bg-red-50 text-[#D60008] ring-1 ring-red-200'
+                  : 'bg-zinc-100 text-zinc-500 hover:bg-zinc-200/70'
+              }`}
+            >
+              <Flame className="h-3.5 w-3.5" />
+              Urgente
+            </button>
+          </div>
+
+          {/* Submit */}
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={triggerClose}
+              className="rounded-xl px-4 py-2.5 text-xs font-bold text-zinc-500 hover:bg-zinc-100 transition-colors cursor-pointer"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#D60008] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#B80007] active:scale-[0.98] transition-all cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              Criar Pedido
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
