@@ -1083,7 +1083,7 @@ export const FinanceModule: React.FC<FinanceModuleProps> = ({
                   ) : (
                     <>
                       <Plus className="h-3.5 w-3.5" />
-                      + Lançar Despesa ou Entrada Avulsa
+                      Lançar Despesa ou Entrada Avulsa
                     </>
                   )}
                 </button>

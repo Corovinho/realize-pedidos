@@ -177,7 +177,7 @@ export const PrintableWorkOrderModal: React.FC<PrintableWorkOrderModalProps> = (
                 <div className="text-[10px] font-extrabold uppercase text-[#525252]">
                   Cliente / Identificação
                 </div>
-                <div className="text-sm font-black text-[#111111] mt-0.5 truncate">
+                <div className="text-sm font-black text-[#111111] mt-0.5 break-words leading-snug">
                   {order.clientCompany || order.clientName}
                 </div>
                 <div className="text-[11px] font-mono text-[#525252]">

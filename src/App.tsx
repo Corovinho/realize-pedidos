@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ActiveView, OrderStage, ServiceOrder } from './types/domain';
 import { useRealize } from './store/RealizeContext';
 import { isOrderDueToday, isOrderOverdue } from './utils/formatters';
@@ -54,29 +54,6 @@ export const App: React.FC = () => {
       // ignore
     }
   };
-
-  // Global keyboard shortcut: 'N' opens New O.S. when unlocked & not typing in an input
-  useEffect(() => {
-    if (!isUnlocked) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      const isInput =
-        target &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.tagName === 'SELECT' ||
-          target.isContentEditable);
-      if (isInput) return;
-
-      if ((e.key === 'n' || e.key === 'N') && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        e.preventDefault();
-        setEditingOrder(null);
-        setIsNewOrderOpen(true);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isUnlocked]);
 
   const urgentAlertsCount = useMemo(() => {
     return state.orders.filter((o) => {

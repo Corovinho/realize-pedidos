@@ -170,7 +170,7 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({
           >
             <span className="inline-flex items-center gap-2 font-display text-xs font-extrabold uppercase tracking-wider">
               <Plus className="w-4 h-4 stroke-[2.6]" />
-              + NOVA O.S.
+              NOVA O.S.
             </span>
             <kbd
               title="Atalho de teclado: N"
