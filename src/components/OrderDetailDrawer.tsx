@@ -192,8 +192,8 @@ export const OrderDetailDrawer: React.FC<OrderDetailDrawerProps> = ({
 
         {/* Top Bar */}
         <div className="flex items-center justify-between gap-2 border-b border-zinc-100 px-4 py-3 sm:px-6 sm:py-4">
-          <div className="flex items-center gap-2.5">
-            <span className="rounded-xl bg-zinc-100 px-2.5 py-1 font-mono text-xs font-bold text-zinc-700">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="shrink-0 rounded-xl bg-zinc-100 px-2.5 py-1 font-mono text-xs font-bold text-zinc-700">
               {order.code}
             </span>
             <select
@@ -201,7 +201,7 @@ export const OrderDetailDrawer: React.FC<OrderDetailDrawerProps> = ({
               onChange={(e) =>
                 onUpdate(order.id, { category: e.target.value as OrderCategory })
               }
-              className="rounded-xl bg-zinc-100/80 px-2.5 py-1 text-xs font-semibold text-zinc-700 hover:bg-zinc-200/70 transition-colors focus:outline-none cursor-pointer"
+              className="hidden sm:inline-block rounded-xl bg-zinc-100/80 px-2.5 py-1 text-xs font-semibold text-zinc-700 hover:bg-zinc-200/70 transition-colors focus:outline-none cursor-pointer"
             >
               {ORDER_CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
@@ -212,10 +212,10 @@ export const OrderDetailDrawer: React.FC<OrderDetailDrawerProps> = ({
             <button
               type="button"
               onClick={() => onUpdate(order.id, { urgent: !order.urgent })}
-              className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
+              className={`inline-flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
                 order.urgent
                   ? 'bg-red-50 text-[#D60008] ring-1 ring-red-200'
-                  : 'bg-zinc-50 text-zinc-400 hover:text-zinc-700'
+                  : 'bg-zinc-50 text-zinc-500 hover:text-zinc-700'
               }`}
               title="Marcar como urgente"
             >
@@ -224,7 +224,7 @@ export const OrderDetailDrawer: React.FC<OrderDetailDrawerProps> = ({
             </button>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1">
             <button
               type="button"
               onClick={() => onEdit(order)}
@@ -239,7 +239,7 @@ export const OrderDetailDrawer: React.FC<OrderDetailDrawerProps> = ({
               type="button"
               onClick={() => setShowPrintPreview(true)}
               title="Imprimir ficha para a produção (sem valores)"
-              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-zinc-600 hover:bg-zinc-100 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl p-2 text-xs font-semibold text-zinc-600 hover:bg-zinc-100 transition-colors sm:px-3 sm:py-1.5 cursor-pointer"
             >
               <Printer className="h-4 w-4" />
               <span className="hidden sm:inline">Ficha</span>
@@ -249,7 +249,7 @@ export const OrderDetailDrawer: React.FC<OrderDetailDrawerProps> = ({
               type="button"
               onClick={triggerClose}
               aria-label="Fechar detalhes"
-              className="rounded-xl p-2 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-800 transition-colors cursor-pointer"
+              className="rounded-xl p-2 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 transition-colors cursor-pointer"
             >
               <X className="h-5 w-5" />
             </button>
@@ -260,6 +260,21 @@ export const OrderDetailDrawer: React.FC<OrderDetailDrawerProps> = ({
         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5 sm:px-6 sm:py-5 sm:space-y-6">
           {/* Client & Title Editable Header */}
           <div>
+            <div className="mb-2 sm:hidden">
+              <select
+                value={order.category}
+                onChange={(e) =>
+                  onUpdate(order.id, { category: e.target.value as OrderCategory })
+                }
+                className="rounded-xl bg-zinc-100 px-2.5 py-1 text-xs font-semibold text-zinc-700 focus:outline-none"
+              >
+                {ORDER_CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+            </div>
             <input
               type="text"
               value={order.clientName}
@@ -267,12 +282,12 @@ export const OrderDetailDrawer: React.FC<OrderDetailDrawerProps> = ({
               placeholder="Nome do cliente"
               className="w-full rounded-xl px-1 -mx-1 text-xl font-extrabold text-zinc-900 hover:bg-zinc-50 focus:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-[#D60008]/20 transition-colors"
             />
-            <input
-              type="text"
+            <textarea
+              rows={2}
               value={order.title}
               onChange={(e) => onUpdate(order.id, { title: e.target.value })}
               placeholder="Descrição do pedido"
-              className="mt-1 w-full rounded-xl px-1 -mx-1 text-[15px] font-medium text-zinc-600 hover:bg-zinc-50 focus:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-[#D60008]/20 transition-colors"
+              className="mt-1 w-full resize-none rounded-xl px-1 -mx-1 text-[15px] leading-snug font-medium text-zinc-600 hover:bg-zinc-50 focus:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-[#D60008]/20 transition-colors"
             />
 
             {/* Quick WhatsApp Bar */}
