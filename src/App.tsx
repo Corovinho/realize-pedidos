@@ -18,6 +18,7 @@ import { formatBRL, getPaymentStatus } from './utils/kanbanHelpers';
 const STORAGE_KEY = 'realize_kanban_real_v3';
 
 type QuickFilter = 'todos' | 'parados' | 'falta_50' | 'hoje_atrasados';
+type MobileStageTab = 'todos' | KanbanStage;
 
 export const App: React.FC = () => {
   const [state, setState] = useState<KanbanAppState>(() => {
@@ -36,7 +37,9 @@ export const App: React.FC = () => {
   });
 
   const [search, setSearch] = useState('');
+  const [showMobileSearch, setShowMobileSearch] = useState(false);
   const [quickFilter, setQuickFilter] = useState<QuickFilter>('todos');
+  const [mobileStageTab, setMobileStageTab] = useState<MobileStageTab>('todos');
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [editingOrderId, setEditingOrderId] = useState<string | null>(null);
   const [isNewModalOpen, setIsNewModalOpen] = useState(false);
@@ -65,7 +68,7 @@ export const App: React.FC = () => {
       ) {
         return;
       }
-      if (selectedOrderId || isNewModalOpen || isCashOpen) return;
+      if (selectedOrderId || editingOrderId || isNewModalOpen || isCashOpen) return;
       if ((e.key === 'n' || e.key === 'N') && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         setIsNewModalOpen(true);
@@ -73,7 +76,7 @@ export const App: React.FC = () => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedOrderId, isNewModalOpen, isCashOpen]);
+  }, [selectedOrderId, editingOrderId, isNewModalOpen, isCashOpen]);
 
   const selectedOrder = useMemo(
     () => state.orders.find((o) => o.id === selectedOrderId) || null,
@@ -183,7 +186,7 @@ export const App: React.FC = () => {
     setState(getInitialKanbanState());
   };
 
-  // Drag & Drop handlers
+  // Drag & Drop handlers (Desktop)
   const handleDragStart = (e: React.DragEvent<HTMLDivElement>, orderId: string) => {
     setDraggedOrderId(orderId);
     e.dataTransfer.effectAllowed = 'move';
@@ -210,19 +213,29 @@ export const App: React.FC = () => {
     setDragOverStage(null);
   };
 
+  const mobileColumnsToRender = useMemo(() => {
+    if (mobileStageTab !== 'todos') {
+      return KANBAN_COLUMNS.filter((c) => c.id === mobileStageTab);
+    }
+    const nonEmpty = KANBAN_COLUMNS.filter((c) =>
+      filteredOrders.some((o) => o.stage === c.id)
+    );
+    return nonEmpty.length > 0 ? nonEmpty : [KANBAN_COLUMNS[2]];
+  }, [mobileStageTab, filteredOrders]);
+
   return (
     <div className="flex min-h-screen flex-col bg-[#F4F5F7] text-zinc-900">
-      {/* Clean Minimal Top Header */}
-      <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-[#161618] px-4 py-3 text-white shadow-xs sm:px-6">
-        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3">
+      {/* Sleek Adaptive Header */}
+      <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-[#161618] text-white shadow-xs">
+        <div className="mx-auto flex max-w-[1720px] items-center justify-between gap-2 px-3.5 py-2.5 sm:px-6 sm:py-3">
           {/* Brand */}
-          <div className="flex items-center gap-4">
+          <div className="shrink-0">
             <RealizeHeaderLockup theme="dark" compact={true} />
           </div>
 
-          {/* Search & Simple Quick Filters */}
-          <div className="order-3 flex w-full flex-wrap items-center gap-2 lg:order-2 lg:w-auto">
-            <div className="relative flex-1 sm:w-64 lg:w-72">
+          {/* Desktop Search & Quick Filters */}
+          <div className="hidden lg:flex items-center gap-2">
+            <div className="relative w-72">
               <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
               <input
                 type="text"
@@ -289,7 +302,7 @@ export const App: React.FC = () => {
                 }
                 className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
                   quickFilter === 'hoje_atrasados'
-                    ? 'bg-amber-500 text-zinc-950 shadow-xs'
+                    ? 'bg-amber-400 text-zinc-950 shadow-xs'
                     : 'text-zinc-300 hover:text-white'
                 }`}
               >
@@ -298,15 +311,29 @@ export const App: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Actions: Caixa Summary Pill + Novo Pedido */}
-          <div className="order-2 flex items-center gap-2.5 lg:order-3">
+          {/* Right Actions */}
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
+            {/* Mobile Search Toggle */}
+            <button
+              type="button"
+              onClick={() => setShowMobileSearch((s) => !s)}
+              aria-label="Buscar pedido"
+              className={`lg:hidden flex h-9 w-9 items-center justify-center rounded-xl border transition-all cursor-pointer ${
+                showMobileSearch || search
+                  ? 'border-zinc-500 bg-zinc-700 text-white'
+                  : 'border-zinc-700/80 bg-zinc-800/80 text-zinc-300'
+              }`}
+            >
+              <Search className="h-4 w-4" />
+            </button>
+
             <button
               type="button"
               onClick={() => setIsCashOpen(true)}
-              className="inline-flex items-center gap-2 rounded-xl border border-zinc-700/80 bg-zinc-800/80 px-3.5 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-700/80 active:scale-[0.98] transition-all cursor-pointer"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-zinc-700/80 bg-zinc-800/80 px-2.5 text-xs font-semibold text-zinc-200 hover:bg-zinc-700/80 active:scale-[0.98] transition-all sm:h-auto sm:px-3.5 sm:py-2 cursor-pointer"
               title="Abrir resumo simples do caixa e valores a receber"
             >
-              <Wallet className="h-3.5 w-3.5 text-emerald-400" />
+              <Wallet className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
               <span className="hidden sm:inline text-zinc-400">A receber:</span>
               <span className="font-mono font-bold text-white tabular-nums">
                 {formatBRL(totalToReceive, true)}
@@ -316,17 +343,220 @@ export const App: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsNewModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#D60008] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#B80007] active:scale-[0.98] transition-all cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-[#D60008] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#B80007] active:scale-[0.98] transition-all cursor-pointer"
             >
               <Plus className="h-4 w-4 stroke-[2.5]" />
               Novo Pedido
             </button>
           </div>
         </div>
+
+        {/* Mobile Expandable Search Input */}
+        {showMobileSearch && (
+          <div className="border-t border-zinc-800 px-3.5 py-2.5 lg:hidden">
+            <div className="relative">
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+              <input
+                type="text"
+                autoFocus
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Buscar cliente, serviço ou #código..."
+                className="w-full rounded-xl border border-zinc-700 bg-zinc-800 py-2.5 pr-9 pl-9 text-sm text-white placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none"
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  className="absolute top-1/2 right-3 -translate-y-1/2 text-zinc-400 hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </header>
 
-      {/* Main Kanban Board */}
-      <main className="mx-auto flex w-full max-w-[1720px] flex-1 overflow-x-auto px-4 py-5 sm:px-6">
+      {/* MOBILE STAGE TABS & QUICK FILTER BAR (< lg) */}
+      <div className="sticky top-[57px] z-20 border-b border-zinc-200/80 bg-[#F4F5F7]/95 backdrop-blur-md lg:hidden">
+        {/* Horizontal Stage Pills */}
+        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto px-3.5 pt-3 pb-2">
+          <button
+            type="button"
+            onClick={() => setMobileStageTab('todos')}
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-2xl px-3.5 py-2 text-xs font-bold transition-all cursor-pointer ${
+              mobileStageTab === 'todos'
+                ? 'bg-zinc-900 text-white shadow-xs'
+                : 'bg-white text-zinc-600 border border-zinc-200/80'
+            }`}
+          >
+            Todos
+            <span
+              className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] ${
+                mobileStageTab === 'todos'
+                  ? 'bg-white/20 text-white'
+                  : 'bg-zinc-100 text-zinc-500'
+              }`}
+            >
+              {filteredOrders.length}
+            </span>
+          </button>
+
+          {KANBAN_COLUMNS.map((col) => {
+            const count = filteredOrders.filter((o) => o.stage === col.id).length;
+            const active = mobileStageTab === col.id;
+            const isPausedCol = col.id === 'parado';
+            return (
+              <button
+                key={col.id}
+                type="button"
+                onClick={() => setMobileStageTab(col.id)}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-2xl px-3.5 py-2 text-xs font-bold transition-all cursor-pointer ${
+                  active
+                    ? isPausedCol
+                      ? 'bg-amber-500 text-zinc-950 shadow-xs'
+                      : 'bg-zinc-900 text-white shadow-xs'
+                    : isPausedCol && count > 0
+                    ? 'bg-amber-50 text-amber-900 border border-amber-300'
+                    : 'bg-white text-zinc-600 border border-zinc-200/80'
+                }`}
+              >
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    active && !isPausedCol ? 'bg-white' : col.dotColor
+                  }`}
+                />
+                {col.title}
+                {count > 0 && (
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] ${
+                      active
+                        ? isPausedCol
+                          ? 'bg-zinc-950/15 text-zinc-950'
+                          : 'bg-white/20 text-white'
+                        : 'bg-zinc-100 text-zinc-600'
+                    }`}
+                  >
+                    {count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Subtle Single-Line Filter Chips */}
+        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto px-3.5 pb-2.5">
+          {[
+            { id: 'todos', label: 'Sem filtro' },
+            {
+              id: 'parados',
+              label: `Parados${pausedCount > 0 ? ` (${pausedCount})` : ''}`,
+            },
+            {
+              id: 'falta_50',
+              label: `Falta 50%${missingHalfCount > 0 ? ` (${missingHalfCount})` : ''}`,
+            },
+            { id: 'hoje_atrasados', label: 'Hoje / Atrasados' },
+          ].map((f) => {
+            const active = quickFilter === f.id;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() =>
+                  setQuickFilter(
+                    active && f.id !== 'todos' ? 'todos' : (f.id as QuickFilter)
+                  )
+                }
+                className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold transition-all cursor-pointer ${
+                  active
+                    ? f.id === 'parados'
+                      ? 'bg-amber-500 text-zinc-950'
+                      : f.id === 'falta_50'
+                      ? 'bg-[#D60008] text-white'
+                      : 'bg-zinc-800 text-white'
+                    : 'bg-zinc-200/70 text-zinc-600'
+                }`}
+              >
+                {f.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* MOBILE CLEAN VERTICAL BOARD (< lg) */}
+      <main className="flex-1 px-3.5 pt-4 pb-24 space-y-5 lg:hidden">
+        {mobileColumnsToRender.map((col) => {
+          const colOrders = filteredOrders.filter((o) => o.stage === col.id);
+          const colTotal = colOrders.reduce((acc, o) => acc + (o.totalValue || 0), 0);
+          const isPausedCol = col.id === 'parado';
+
+          return (
+            <section key={col.id} className="space-y-2.5">
+              <div className="flex items-center justify-between px-1">
+                <div className="flex items-center gap-2">
+                  <span className={`h-2.5 w-2.5 rounded-full ${col.dotColor}`} />
+                  <h2 className="text-sm font-extrabold text-zinc-800">
+                    {col.title}
+                  </h2>
+                  <span className="rounded-full bg-white px-2 py-0.5 font-mono text-[11px] font-bold text-zinc-500 shadow-2xs">
+                    {colOrders.length}
+                  </span>
+                </div>
+                {colTotal > 0 && (
+                  <span className="font-mono text-xs font-semibold text-zinc-400">
+                    {formatBRL(colTotal, true)}
+                  </span>
+                )}
+              </div>
+
+              {colOrders.length > 0 ? (
+                <div className="space-y-3">
+                  {colOrders.map((order) => (
+                    <KanbanCard
+                      key={order.id}
+                      order={order}
+                      onSelect={(o) => setSelectedOrderId(o.id)}
+                      onEdit={(o) => setEditingOrderId(o.id)}
+                      onDragStart={handleDragStart}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div
+                  className={`rounded-2xl border border-dashed p-8 text-center ${
+                    isPausedCol
+                      ? 'border-amber-300/80 bg-amber-50/40'
+                      : 'border-zinc-300/80 bg-white/60'
+                  }`}
+                >
+                  <p className="text-xs font-medium text-zinc-400">
+                    Nenhum pedido em {col.title}
+                  </p>
+                </div>
+              )}
+            </section>
+          );
+        })}
+      </main>
+
+      {/* MOBILE FLOATING "+ Novo Pedido" BUTTON */}
+      <div className="fixed right-4 bottom-5 z-30 sm:hidden">
+        <button
+          type="button"
+          onClick={() => setIsNewModalOpen(true)}
+          className="inline-flex items-center gap-2 rounded-full bg-[#D60008] px-5 py-3.5 text-sm font-bold text-white shadow-[0_8px_24px_rgba(214,0,8,0.35)] active:scale-95 transition-transform cursor-pointer"
+        >
+          <Plus className="h-5 w-5 stroke-[2.5]" />
+          Novo Pedido
+        </button>
+      </div>
+
+      {/* DESKTOP 6-COLUMN KANBAN BOARD (>= lg) */}
+      <main className="mx-auto hidden w-full max-w-[1720px] flex-1 overflow-x-auto px-6 py-5 lg:flex">
         <div className="grid min-w-[1320px] flex-1 grid-cols-6 gap-3.5 items-start">
           {KANBAN_COLUMNS.map((col) => {
             const colOrders = filteredOrders.filter((o) => o.stage === col.id);
@@ -395,7 +625,7 @@ export const App: React.FC = () => {
         </div>
       </main>
 
-      {/* Slide-over Order Details */}
+      {/* Slide-over / Mobile Bottom Sheet Order Details */}
       <OrderDetailDrawer
         order={selectedOrder}
         teamMembers={state.teamMembers}

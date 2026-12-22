@@ -92,6 +92,28 @@
   }
 }
 
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sheetSlideDown {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+
 @keyframes cardEnter {
   from {
     opacity: 0;
@@ -125,6 +147,33 @@
 
 .animate-modal-out {
   animation: modalPopOut 170ms ease-in forwards;
+}
+
+.animate-sheet-in {
+  animation: sheetSlideUp 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-sheet-out {
+  animation: sheetSlideDown 180ms ease-in forwards;
+}
+
+@media (min-width: 640px) {
+  .animate-sheet-in {
+    animation: drawerSlideIn 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .animate-sheet-out {
+    animation: drawerSlideOut 180ms ease-in forwards;
+  }
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 .animate-card-in {

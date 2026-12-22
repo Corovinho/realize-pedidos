@@ -104,10 +104,10 @@ export const SimpleCashDrawer: React.FC<SimpleCashDrawerProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
+    <div className="fixed inset-0 z-50 flex items-end justify-end sm:items-stretch">
       <div
         onClick={triggerClose}
-        className={`fixed inset-0 bg-zinc-950/35 backdrop-blur-[2px] ${
+        className={`fixed inset-0 bg-zinc-950/45 backdrop-blur-[2px] ${
           isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'
         }`}
       />
@@ -115,11 +115,15 @@ export const SimpleCashDrawer: React.FC<SimpleCashDrawerProps> = ({
       <aside
         role="dialog"
         aria-modal="true"
-        className={`relative z-10 flex h-full w-full max-w-md flex-col bg-white shadow-2xl sm:m-3 sm:h-[calc(100vh-24px)] sm:rounded-3xl border border-zinc-200/80 overflow-hidden ${
-          isClosing ? 'animate-drawer-out' : 'animate-drawer-in'
+        className={`relative z-10 flex max-h-[90dvh] w-full flex-col rounded-t-3xl border border-zinc-200/80 bg-white shadow-2xl overflow-hidden sm:m-3 sm:h-[calc(100vh-24px)] sm:max-h-none sm:max-w-md sm:rounded-3xl ${
+          isClosing ? 'animate-sheet-out' : 'animate-sheet-in'
         }`}
       >
-        <div className="flex items-center justify-between border-b border-zinc-100 px-6 py-4">
+        <div className="flex justify-center pt-2.5 pb-1 sm:hidden">
+          <div className="h-1.5 w-10 rounded-full bg-zinc-300" />
+        </div>
+
+        <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-3.5 sm:px-6 sm:py-4">
           <div className="flex items-center gap-2">
             <Wallet className="h-5 w-5 text-[#D60008]" />
             <h2 className="text-base font-extrabold text-zinc-900">Resumo do Caixa</h2>

@@ -168,25 +168,30 @@ export const OrderDetailDrawer: React.FC<OrderDetailDrawerProps> = ({
   const waEmployeeUrl = buildWhatsAppLink('', buildEmployeeMessage(order));
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
+    <div className="fixed inset-0 z-50 flex items-end justify-end sm:items-stretch">
       {/* Soft Backdrop */}
       <div
         onClick={triggerClose}
-        className={`fixed inset-0 bg-zinc-950/35 backdrop-blur-[2px] ${
+        className={`fixed inset-0 bg-zinc-950/45 backdrop-blur-[2px] ${
           isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'
         }`}
       />
 
-      {/* Floating Rounded Detail Panel */}
+      {/* Mobile Bottom Sheet / Desktop Floating Rounded Drawer */}
       <aside
         role="dialog"
         aria-modal="true"
-        className={`relative z-10 flex h-full w-full max-w-xl flex-col bg-white shadow-2xl sm:m-3 sm:h-[calc(100vh-24px)] sm:rounded-3xl border border-zinc-200/80 overflow-hidden ${
-          isClosing ? 'animate-drawer-out' : 'animate-drawer-in'
+        className={`relative z-10 flex max-h-[92dvh] w-full flex-col rounded-t-3xl border border-zinc-200/80 bg-white shadow-2xl overflow-hidden sm:m-3 sm:h-[calc(100vh-24px)] sm:max-h-none sm:max-w-xl sm:rounded-3xl ${
+          isClosing ? 'animate-sheet-out' : 'animate-sheet-in'
         }`}
       >
+        {/* Mobile grab handle */}
+        <div className="flex justify-center pt-2.5 pb-1 sm:hidden">
+          <div className="h-1.5 w-10 rounded-full bg-zinc-300" />
+        </div>
+
         {/* Top Bar */}
-        <div className="flex items-center justify-between border-b border-zinc-100 px-6 py-4">
+        <div className="flex items-center justify-between gap-2 border-b border-zinc-100 px-4 py-3 sm:px-6 sm:py-4">
           <div className="flex items-center gap-2.5">
             <span className="rounded-xl bg-zinc-100 px-2.5 py-1 font-mono text-xs font-bold text-zinc-700">
               {order.code}
@@ -252,7 +257,7 @@ export const OrderDetailDrawer: React.FC<OrderDetailDrawerProps> = ({
         </div>
 
         {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5 sm:px-6 sm:py-5 sm:space-y-6">
           {/* Client & Title Editable Header */}
           <div>
             <input
@@ -465,9 +470,11 @@ export const OrderDetailDrawer: React.FC<OrderDetailDrawerProps> = ({
             </div>
 
             {/* Value Grid */}
-            <div className="grid grid-cols-3 gap-2.5">
-              <div className="rounded-xl bg-white p-3 border border-zinc-200/70">
-                <div className="text-[11px] font-medium text-zinc-400">Valor Total</div>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-2.5">
+              <div className="flex items-center justify-between rounded-xl border border-zinc-200/70 bg-white px-3.5 py-2.5 sm:block sm:p-3">
+                <div className="text-xs font-medium text-zinc-500 sm:text-[11px] sm:text-zinc-400">
+                  Valor Total
+                </div>
                 {!editingTotal ? (
                   <button
                     type="button"
@@ -476,12 +483,12 @@ export const OrderDetailDrawer: React.FC<OrderDetailDrawerProps> = ({
                       setEditingTotal(true);
                     }}
                     title="Clique para alterar o valor total"
-                    className="mt-0.5 font-mono text-base font-bold text-zinc-900 hover:text-[#D60008] transition-colors cursor-pointer text-left"
+                    className="font-mono text-base font-bold text-zinc-900 hover:text-[#D60008] transition-colors cursor-pointer text-right sm:mt-0.5 sm:text-left"
                   >
                     {formatBRL(order.totalValue)}
                   </button>
                 ) : (
-                  <form onSubmit={handleSaveCustomTotal} className="mt-1 flex gap-1">
+                  <form onSubmit={handleSaveCustomTotal} className="w-32 sm:mt-1 sm:w-full">
                     <input
                       type="number"
                       step="0.01"
@@ -489,23 +496,27 @@ export const OrderDetailDrawer: React.FC<OrderDetailDrawerProps> = ({
                       value={customTotalInput}
                       onChange={(e) => setCustomTotalInput(e.target.value)}
                       onBlur={handleSaveCustomTotal}
-                      className="w-full rounded-lg border border-zinc-300 px-2 py-0.5 font-mono text-sm font-bold focus:outline-none"
+                      className="w-full rounded-lg border border-zinc-300 px-2 py-1 font-mono text-sm font-bold focus:outline-none"
                     />
                   </form>
                 )}
               </div>
 
-              <div className="rounded-xl bg-white p-3 border border-zinc-200/70">
-                <div className="text-[11px] font-medium text-zinc-400">Já Pagou</div>
-                <div className="mt-0.5 font-mono text-base font-bold text-emerald-700 tabular-nums">
+              <div className="flex items-center justify-between rounded-xl border border-zinc-200/70 bg-white px-3.5 py-2.5 sm:block sm:p-3">
+                <div className="text-xs font-medium text-zinc-500 sm:text-[11px] sm:text-zinc-400">
+                  Já Pagou
+                </div>
+                <div className="font-mono text-base font-bold text-emerald-700 tabular-nums sm:mt-0.5">
                   {formatBRL(order.paidValue)}
                 </div>
               </div>
 
-              <div className="rounded-xl bg-white p-3 border border-zinc-200/70">
-                <div className="text-[11px] font-medium text-zinc-400">Falta Receber</div>
+              <div className="flex items-center justify-between rounded-xl border border-zinc-200/70 bg-white px-3.5 py-2.5 sm:block sm:p-3">
+                <div className="text-xs font-medium text-zinc-500 sm:text-[11px] sm:text-zinc-400">
+                  Falta Receber
+                </div>
                 <div
-                  className={`mt-0.5 font-mono text-base font-bold tabular-nums ${
+                  className={`font-mono text-base font-bold tabular-nums sm:mt-0.5 ${
                     pay.remaining > 0 ? 'text-[#D60008]' : 'text-zinc-400'
                   }`}
                 >

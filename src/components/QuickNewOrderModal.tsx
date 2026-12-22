@@ -213,10 +213,10 @@ export const QuickNewOrderModal: React.FC<QuickNewOrderModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
       <div
         onClick={triggerClose}
-        className={`fixed inset-0 bg-zinc-950/40 backdrop-blur-[2px] ${
+        className={`fixed inset-0 bg-zinc-950/45 backdrop-blur-[2px] ${
           isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'
         }`}
       />
@@ -224,11 +224,15 @@ export const QuickNewOrderModal: React.FC<QuickNewOrderModalProps> = ({
       <div
         role="dialog"
         aria-modal="true"
-        className={`relative z-10 flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-zinc-200/80 bg-white shadow-2xl ${
+        className={`relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl border border-zinc-200/80 bg-white shadow-2xl sm:max-h-[90vh] sm:max-w-lg sm:rounded-3xl ${
           isClosing ? 'animate-modal-out' : 'animate-modal-in'
         }`}
       >
-        <div className="flex shrink-0 items-center justify-between border-b border-zinc-100 px-6 py-3.5">
+        <div className="flex justify-center pt-2.5 pb-1 sm:hidden">
+          <div className="h-1.5 w-10 rounded-full bg-zinc-300" />
+        </div>
+
+        <div className="flex shrink-0 items-center justify-between border-b border-zinc-100 px-5 py-3 sm:px-6 sm:py-3.5">
           <div>
             <h2 className="text-lg font-extrabold text-zinc-900">
               {isEditing ? `Editar Pedido ${editOrder?.code}` : 'Novo Pedido'}
