@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Flame, Plus, X } from 'lucide-react';
+import { AlertTriangle, Check, Flame, Plus, X } from 'lucide-react';
 import {
   KANBAN_COLUMNS,
   KanbanOrder,
   KanbanStage,
   ORDER_CATEGORIES,
   OrderCategory,
+  PAUSE_REASON_PRESETS,
   PaymentMethodSimple,
 } from '../types/kanban';
 import {
@@ -51,6 +52,8 @@ export const QuickNewOrderModal: React.FC<QuickNewOrderModalProps> = ({
   const [depositChoice, setDepositChoice] = useState<DepositChoice>('half');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodSimple>('PIX');
   const [urgent, setUrgent] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const [pauseReason, setPauseReason] = useState('');
   const [notes, setNotes] = useState('');
 
   useEffect(() => {
@@ -69,6 +72,8 @@ export const QuickNewOrderModal: React.FC<QuickNewOrderModalProps> = ({
       setCustomPaidInput(String(editOrder.paidValue || 0));
       setPaymentMethod(editOrder.paymentMethod);
       setUrgent(Boolean(editOrder.urgent));
+      setIsPaused(Boolean(editOrder.isPaused));
+      setPauseReason(editOrder.pauseReason || '');
       setNotes(editOrder.notes || '');
 
       const t = editOrder.totalValue || 0;
@@ -96,6 +101,8 @@ export const QuickNewOrderModal: React.FC<QuickNewOrderModalProps> = ({
       setDepositChoice('half');
       setPaymentMethod('PIX');
       setUrgent(false);
+      setIsPaused(false);
+      setPauseReason('');
       setNotes('');
     }
   }, [isOpen, editOrder]);
@@ -162,6 +169,8 @@ export const QuickNewOrderModal: React.FC<QuickNewOrderModalProps> = ({
         paidValue: paidVal,
         paymentMethod,
         urgent,
+        isPaused,
+        pauseReason: isPaused ? pauseReason.trim() : '',
         notes: notes.trim(),
       });
       triggerClose();
@@ -193,6 +202,8 @@ export const QuickNewOrderModal: React.FC<QuickNewOrderModalProps> = ({
       paidValue: paidVal,
       paymentMethod,
       urgent,
+      isPaused,
+      pauseReason: isPaused ? pauseReason.trim() : '',
       notes: notes.trim(),
       checklist: steps,
     };
@@ -468,6 +479,63 @@ export const QuickNewOrderModal: React.FC<QuickNewOrderModalProps> = ({
                 </span>
               </button>
             </div>
+          </div>
+
+          {/* Paused / Problem Option */}
+          <div
+            className={`rounded-2xl border p-3 transition-all ${
+              isPaused
+                ? 'border-amber-300 bg-amber-50/70'
+                : 'border-zinc-200/80 bg-zinc-50/60'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-700">
+                <AlertTriangle
+                  className={`h-3.5 w-3.5 ${isPaused ? 'text-amber-700' : 'text-zinc-400'}`}
+                />
+                Pedido parado por problema?
+              </span>
+              <button
+                type="button"
+                onClick={() => setIsPaused((p) => !p)}
+                className={`rounded-xl px-3 py-1 text-xs font-bold transition-all cursor-pointer ${
+                  isPaused
+                    ? 'bg-amber-600 text-white'
+                    : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-100'
+                }`}
+              >
+                {isPaused ? 'Sim — Parado' : 'Não'}
+              </button>
+            </div>
+
+            {isPaused && (
+              <div className="mt-2.5 space-y-2">
+                <div className="flex flex-wrap gap-1">
+                  {PAUSE_REASON_PRESETS.map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => setPauseReason(r)}
+                      className={`rounded-lg px-2 py-1 text-[11px] font-semibold transition-all cursor-pointer ${
+                        pauseReason === r
+                          ? 'bg-amber-700 text-white'
+                          : 'bg-white text-amber-900 border border-amber-200 hover:bg-amber-100/70'
+                      }`}
+                    >
+                      {r}
+                    </button>
+                  ))}
+                </div>
+                <input
+                  type="text"
+                  value={pauseReason}
+                  onChange={(e) => setPauseReason(e.target.value)}
+                  placeholder="Digite o motivo do problema..."
+                  className="w-full rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs text-zinc-900 focus:border-amber-500 focus:outline-none"
+                />
+              </div>
+            )}
           </div>
 
           {/* Optional Note + Urgent Toggle */}

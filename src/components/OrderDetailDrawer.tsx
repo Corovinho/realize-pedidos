@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import {
+  AlertTriangle,
   Calendar,
   Check,
   CheckCircle2,
   Flame,
   MessageCircle,
   Pencil,
+  Play,
   Plus,
   Printer,
   Ruler,
@@ -21,6 +23,7 @@ import {
   KanbanStage,
   ORDER_CATEGORIES,
   OrderCategory,
+  PAUSE_REASON_PRESETS,
   PaymentMethodSimple,
 } from '../types/kanban';
 import {
@@ -318,6 +321,100 @@ export const OrderDetailDrawer: React.FC<OrderDetailDrawerProps> = ({
                 );
               })}
             </div>
+          </div>
+
+          {/* PAUSED / PROBLEM BLOCKER BOX */}
+          <div
+            className={`rounded-2xl border p-4 transition-all ${
+              order.isPaused
+                ? 'border-amber-300 bg-amber-50/80'
+                : 'border-zinc-200/80 bg-zinc-50/50'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <AlertTriangle
+                  className={`h-4 w-4 ${
+                    order.isPaused ? 'text-amber-700' : 'text-zinc-400'
+                  }`}
+                />
+                <div>
+                  <div
+                    className={`text-xs font-bold ${
+                      order.isPaused ? 'text-amber-950' : 'text-zinc-700'
+                    }`}
+                  >
+                    {order.isPaused
+                      ? 'Pedido Parado por Problema'
+                      : 'Algum problema parou este pedido?'}
+                  </div>
+                  {!order.isPaused && (
+                    <p className="text-[11px] text-zinc-400">
+                      Sinalize para destacar no quadro e resolver rápido
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  onUpdate(order.id, {
+                    isPaused: !order.isPaused,
+                    pauseReason: order.isPaused ? '' : order.pauseReason || '',
+                  })
+                }
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all active:scale-[0.98] cursor-pointer ${
+                  order.isPaused
+                    ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                    : 'bg-amber-100 text-amber-900 hover:bg-amber-200/80'
+                }`}
+              >
+                {order.isPaused ? (
+                  <>
+                    <Play className="h-3.5 w-3.5" />
+                    Retomar Pedido
+                  </>
+                ) : (
+                  <>
+                    <AlertTriangle className="h-3.5 w-3.5" />
+                    Marcar Parado
+                  </>
+                )}
+              </button>
+            </div>
+
+            {order.isPaused && (
+              <div className="mt-3 space-y-2.5">
+                <div className="flex flex-wrap gap-1.5">
+                  {PAUSE_REASON_PRESETS.map((reason) => {
+                    const selected = order.pauseReason === reason;
+                    return (
+                      <button
+                        key={reason}
+                        type="button"
+                        onClick={() => onUpdate(order.id, { pauseReason: reason })}
+                        className={`rounded-xl px-2.5 py-1 text-[11px] font-semibold transition-all cursor-pointer ${
+                          selected
+                            ? 'bg-amber-700 text-white shadow-2xs'
+                            : 'bg-white text-amber-900 border border-amber-200/90 hover:bg-amber-100/70'
+                        }`}
+                      >
+                        {reason}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <input
+                  type="text"
+                  value={order.pauseReason || ''}
+                  onChange={(e) => onUpdate(order.id, { pauseReason: e.target.value })}
+                  placeholder="Descreva o motivo ou problema (ex: cliente mudou a medida)..."
+                  className="w-full rounded-xl border border-amber-300/90 bg-white px-3 py-2 text-xs font-medium text-zinc-900 placeholder:text-zinc-400 focus:border-amber-500 focus:outline-none"
+                />
+              </div>
+            )}
           </div>
 
           {/* FINANCIAL / 50% SIGNAL CARD */}

@@ -32,9 +32,19 @@ export interface KanbanOrder {
   paidValue: number;
   paymentMethod: PaymentMethodSimple;
   urgent?: boolean;
+  isPaused?: boolean;
+  pauseReason?: string;
   notes: string;
   checklist: SimpleCheckItem[];
 }
+
+export const PAUSE_REASON_PRESETS: string[] = [
+  'Aguardando arte do cliente',
+  'Falta sinal de 50%',
+  'Falta material / chapa',
+  'Aguardando medição no local',
+  'Ajuste / manutenção máquina',
+];
 
 export interface SimpleExpense {
   id: string;

@@ -17,7 +17,7 @@ import { formatBRL, getPaymentStatus } from './utils/kanbanHelpers';
 
 const STORAGE_KEY = 'realize_kanban_real_v3';
 
-type QuickFilter = 'todos' | 'falta_50' | 'hoje_atrasados';
+type QuickFilter = 'todos' | 'parados' | 'falta_50' | 'hoje_atrasados';
 
 export const App: React.FC = () => {
   const [state, setState] = useState<KanbanAppState>(() => {
@@ -90,7 +90,9 @@ export const App: React.FC = () => {
   const filteredOrders = useMemo(() => {
     const q = search.trim().toLowerCase();
     return state.orders.filter((o) => {
-      if (quickFilter === 'falta_50') {
+      if (quickFilter === 'parados') {
+        if (!o.isPaused) return false;
+      } else if (quickFilter === 'falta_50') {
         const pay = getPaymentStatus(o);
         if (pay.kind !== 'pendente' && pay.kind !== 'parcial') return false;
       } else if (quickFilter === 'hoje_atrasados') {
@@ -114,6 +116,11 @@ export const App: React.FC = () => {
         (acc, o) => acc + Math.max(0, (o.totalValue || 0) - (o.paidValue || 0)),
         0
       ),
+    [state.orders]
+  );
+
+  const pausedCount = useMemo(
+    () => state.orders.filter((o) => Boolean(o.isPaused)).length,
     [state.orders]
   );
 
@@ -243,6 +250,19 @@ export const App: React.FC = () => {
                 }`}
               >
                 Todos
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setQuickFilter(quickFilter === 'parados' ? 'todos' : 'parados')
+                }
+                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
+                  quickFilter === 'parados'
+                    ? 'bg-amber-500 text-zinc-950 shadow-xs'
+                    : 'text-zinc-300 hover:text-white'
+                }`}
+              >
+                Parados {pausedCount > 0 ? `(${pausedCount})` : ''}
               </button>
               <button
                 type="button"

@@ -1,5 +1,14 @@
 import React from 'react';
-import { Calendar, CheckCircle2, Clock, Flame, Pencil, Ruler, User } from 'lucide-react';
+import {
+  AlertTriangle,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  Flame,
+  Pencil,
+  Ruler,
+  User,
+} from 'lucide-react';
 import { KanbanOrder, OrderCategory } from '../types/kanban';
 import { formatBRL, getDeliveryBadge, getPaymentStatus } from '../utils/kanbanHelpers';
 
@@ -47,8 +56,21 @@ export const KanbanCard: React.FC<KanbanCardProps> = ({
           onSelect(order);
         }
       }}
-      className="kanban-card-transition animate-card-in group relative rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:border-zinc-300/90 focus:outline-none focus:ring-2 focus:ring-[#D60008]/30 cursor-pointer select-none"
+      className={`kanban-card-transition animate-card-in group relative rounded-2xl border p-4 shadow-[0_1px_3px_rgba(0,0,0,0.03)] focus:outline-none focus:ring-2 focus:ring-[#D60008]/30 cursor-pointer select-none ${
+        order.isPaused
+          ? 'border-amber-300/90 bg-amber-50/40 hover:border-amber-400'
+          : 'border-zinc-200/80 bg-white hover:border-zinc-300/90'
+      }`}
     >
+      {/* Paused Alert Banner inside Card */}
+      {order.isPaused && (
+        <div className="mb-2.5 flex items-center gap-1.5 rounded-xl bg-amber-100/90 px-2.5 py-1.5 text-[11px] font-bold text-amber-900">
+          <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-700" />
+          <span className="truncate">
+            Parado{order.pauseReason ? `: ${order.pauseReason}` : ' por problema'}
+          </span>
+        </div>
+      )}
       {/* Top Row: Code + Short Category + Delivery Pill */}
       <div className="flex items-center justify-between gap-1.5">
         <div className="flex items-center gap-1.5 min-w-0">
