@@ -308,7 +308,13 @@ export const OrderDetailDrawer: React.FC<OrderDetailDrawerProps> = ({
                   <button
                     key={col.id}
                     type="button"
-                    onClick={() => onUpdate(order.id, { stage: col.id as KanbanStage })}
+                    onClick={() =>
+                      onUpdate(order.id, {
+                        stage: col.id as KanbanStage,
+                        isPaused: col.id === 'parado',
+                        pauseReason: col.id === 'parado' ? order.pauseReason || '' : '',
+                      })
+                    }
                     className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-all duration-150 cursor-pointer ${
                       active
                         ? 'bg-zinc-900 text-white shadow-sm scale-[1.01]'
@@ -361,6 +367,11 @@ export const OrderDetailDrawer: React.FC<OrderDetailDrawerProps> = ({
                 onClick={() =>
                   onUpdate(order.id, {
                     isPaused: !order.isPaused,
+                    stage: order.isPaused
+                      ? order.stage === 'parado'
+                        ? 'producao'
+                        : order.stage
+                      : 'parado',
                     pauseReason: order.isPaused ? '' : order.pauseReason || '',
                   })
                 }

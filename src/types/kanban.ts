@@ -1,4 +1,4 @@
-export type KanbanStage = 'orcamento' | 'fila' | 'producao' | 'pronto' | 'entregue';
+export type KanbanStage = 'orcamento' | 'fila' | 'producao' | 'parado' | 'pronto' | 'entregue';
 
 export type OrderCategory =
   | 'Fachada & ACM'
@@ -88,6 +88,13 @@ export const KANBAN_COLUMNS: {
     subtitle: 'Sendo executado',
     dotColor: 'bg-[#D60008]',
     badgeBg: 'bg-red-50 text-[#B80007] border-red-200/80',
+  },
+  {
+    id: 'parado',
+    title: 'Parado / Problema',
+    subtitle: 'Aguardando solução',
+    dotColor: 'bg-orange-500',
+    badgeBg: 'bg-orange-50 text-orange-800 border-orange-200/80',
   },
   {
     id: 'pronto',

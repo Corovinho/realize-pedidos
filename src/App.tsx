@@ -91,7 +91,7 @@ export const App: React.FC = () => {
     const q = search.trim().toLowerCase();
     return state.orders.filter((o) => {
       if (quickFilter === 'parados') {
-        if (!o.isPaused) return false;
+        if (!o.isPaused && o.stage !== 'parado') return false;
       } else if (quickFilter === 'falta_50') {
         const pay = getPaymentStatus(o);
         if (pay.kind !== 'pendente' && pay.kind !== 'parcial') return false;
@@ -120,7 +120,7 @@ export const App: React.FC = () => {
   );
 
   const pausedCount = useMemo(
-    () => state.orders.filter((o) => Boolean(o.isPaused)).length,
+    () => state.orders.filter((o) => Boolean(o.isPaused) || o.stage === 'parado').length,
     [state.orders]
   );
 
@@ -201,7 +201,10 @@ export const App: React.FC = () => {
     e.preventDefault();
     const id = draggedOrderId || e.dataTransfer.getData('text/plain');
     if (id) {
-      handleUpdateOrder(id, { stage });
+      handleUpdateOrder(id, {
+        stage,
+        isPaused: stage === 'parado',
+      });
     }
     setDraggedOrderId(null);
     setDragOverStage(null);
@@ -323,12 +326,13 @@ export const App: React.FC = () => {
       </header>
 
       {/* Main Kanban Board */}
-      <main className="mx-auto flex w-full max-w-[1600px] flex-1 overflow-x-auto px-4 py-5 sm:px-6">
-        <div className="grid min-w-[1120px] flex-1 grid-cols-5 gap-4 items-start">
+      <main className="mx-auto flex w-full max-w-[1720px] flex-1 overflow-x-auto px-4 py-5 sm:px-6">
+        <div className="grid min-w-[1320px] flex-1 grid-cols-6 gap-3.5 items-start">
           {KANBAN_COLUMNS.map((col) => {
             const colOrders = filteredOrders.filter((o) => o.stage === col.id);
             const colTotal = colOrders.reduce((acc, o) => acc + (o.totalValue || 0), 0);
             const isOver = dragOverStage === col.id;
+            const isPausedCol = col.id === 'parado';
 
             return (
               <section
@@ -341,6 +345,8 @@ export const App: React.FC = () => {
                 className={`flex min-h-[calc(100vh-125px)] flex-col rounded-3xl p-3 transition-all duration-200 ${
                   isOver
                     ? 'bg-red-50/70 ring-2 ring-[#D60008]/40'
+                    : isPausedCol
+                    ? 'bg-amber-50/80 ring-1 ring-amber-200/70'
                     : 'bg-[#EAECEF]/75'
                 }`}
               >
