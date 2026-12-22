@@ -127,7 +127,7 @@ export const KanbanCard: React.FC<KanbanCardProps> = ({ order, onSelect, onDragS
       <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-zinc-100 pt-3">
         <div className="min-w-0">
           <div className="font-mono text-sm font-bold text-zinc-900 tabular-nums leading-tight">
-            {formatBRL(order.totalValue, true)}
+            {order.totalValue > 0 ? formatBRL(order.totalValue, true) : 'A informar'}
           </div>
           {pay.remaining > 0 && order.paidValue > 0 && (
             <div className="mt-0.5 text-[11px] text-zinc-400 tabular-nums leading-tight">
@@ -144,6 +144,8 @@ export const KanbanCard: React.FC<KanbanCardProps> = ({ order, onSelect, onDragS
               ? 'bg-sky-50 text-sky-700 ring-1 ring-sky-200/80'
               : pay.kind === 'parcial'
               ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-200/80'
+              : pay.kind === 'sem_valor'
+              ? 'bg-zinc-100 text-zinc-600 ring-1 ring-zinc-200/80'
               : 'bg-rose-50 text-[#D60008] ring-1 ring-rose-200/80'
           }`}
         >

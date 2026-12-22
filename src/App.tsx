@@ -15,7 +15,7 @@ import {
 } from './types/kanban';
 import { formatBRL, getPaymentStatus } from './utils/kanbanHelpers';
 
-const STORAGE_KEY = 'realize_kanban_simple_v2';
+const STORAGE_KEY = 'realize_kanban_real_v3';
 
 type QuickFilter = 'todos' | 'falta_50' | 'hoje_atrasados';
 

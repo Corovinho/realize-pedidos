@@ -325,6 +325,8 @@ export const OrderDetailDrawer: React.FC<OrderDetailDrawerProps> = ({
                     ? 'bg-sky-100 text-sky-800'
                     : pay.kind === 'parcial'
                     ? 'bg-amber-100 text-amber-800'
+                    : pay.kind === 'sem_valor'
+                    ? 'bg-zinc-200/80 text-zinc-700'
                     : 'bg-rose-100 text-[#D60008]'
                 }`}
               >
@@ -335,6 +337,8 @@ export const OrderDetailDrawer: React.FC<OrderDetailDrawerProps> = ({
                   ? 'Sinal de 50% Pago'
                   : pay.kind === 'parcial'
                   ? `Entrada Parcial (${pay.percent}%)`
+                  : pay.kind === 'sem_valor'
+                  ? 'Informar Valor Total'
                   : 'Aguardando Sinal de 50%'}
               </span>
             </div>

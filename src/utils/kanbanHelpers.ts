@@ -32,7 +32,7 @@ export function formatDateFull(isoDate: string): string {
 }
 
 export interface PaymentStatusInfo {
-  kind: 'quitado' | 'sinal_ok' | 'parcial' | 'pendente';
+  kind: 'quitado' | 'sinal_ok' | 'parcial' | 'pendente' | 'sem_valor';
   label: string;
   detailLabel: string;
   percent: number;
@@ -45,7 +45,18 @@ export function getPaymentStatus(order: KanbanOrder): PaymentStatusInfo {
   const paid = Math.max(0, Math.min(total, order.paidValue || 0));
   const remaining = Math.max(0, Number((total - paid).toFixed(2)));
   const halfValue = Number((total / 2).toFixed(2));
-  const percent = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 100;
+  const percent = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
+
+  if (total <= 0) {
+    return {
+      kind: 'sem_valor',
+      label: 'Definir valor',
+      detailLabel: 'Clique em Valor Total para informar o preço',
+      percent: 0,
+      remaining: 0,
+      halfValue: 0,
+    };
+  }
 
   if (total > 0 && remaining <= 0.5) {
     return {
