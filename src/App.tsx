@@ -15,7 +15,7 @@ import {
 } from './types/kanban';
 import { formatBRL, getPaymentStatus } from './utils/kanbanHelpers';
 
-const STORAGE_KEY = 'realize_kanban_real_v3';
+const STORAGE_KEY = 'realize_kanban_real_v4';
 
 type QuickFilter = 'todos' | 'parados' | 'falta_50' | 'hoje_atrasados';
 type MobileStageTab = 'todos' | KanbanStage;
@@ -156,6 +156,8 @@ export const App: React.FC = () => {
       ...prev,
       orders: prev.orders.filter((o) => o.id !== orderId),
     }));
+    if (selectedOrderId === orderId) setSelectedOrderId(null);
+    if (editingOrderId === orderId) setEditingOrderId(null);
   };
 
   const handleAddExpense = (exp: SimpleExpense) => {
@@ -647,6 +649,7 @@ export const App: React.FC = () => {
         }}
         onCreate={handleCreateOrder}
         onSaveEdit={handleUpdateOrder}
+        onDelete={handleDeleteOrder}
       />
 
       {/* Optional Simple Cash Summary Drawer */}

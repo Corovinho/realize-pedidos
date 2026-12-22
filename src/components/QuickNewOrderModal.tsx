@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, Check, Flame, Plus, X } from 'lucide-react';
+import { AlertTriangle, Check, Flame, Plus, Trash2, X } from 'lucide-react';
 import {
   KANBAN_COLUMNS,
   KanbanOrder,
@@ -24,6 +24,7 @@ interface QuickNewOrderModalProps {
   onClose: () => void;
   onCreate: (newOrder: KanbanOrder) => void;
   onSaveEdit?: (orderId: string, patch: Partial<KanbanOrder>) => void;
+  onDelete?: (orderId: string) => void;
 }
 
 type DepositChoice = 'zero' | 'half' | 'full' | 'custom';
@@ -36,9 +37,11 @@ export const QuickNewOrderModal: React.FC<QuickNewOrderModalProps> = ({
   onClose,
   onCreate,
   onSaveEdit,
+  onDelete,
 }) => {
   const isEditing = Boolean(editOrder);
   const [isClosing, setIsClosing] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [category, setCategory] = useState<OrderCategory>('Fachada & ACM');
   const [clientName, setClientName] = useState('');
   const [clientPhone, setClientPhone] = useState('');
@@ -59,6 +62,7 @@ export const QuickNewOrderModal: React.FC<QuickNewOrderModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
     setIsClosing(false);
+    setConfirmDelete(false);
     if (editOrder) {
       setCategory(editOrder.category);
       setClientName(editOrder.clientName);
@@ -568,30 +572,67 @@ export const QuickNewOrderModal: React.FC<QuickNewOrderModalProps> = ({
           </div>
 
           {/* Sticky Submit Footer */}
-          <div className="flex shrink-0 items-center justify-end gap-2 border-t border-zinc-100 bg-zinc-50/70 px-6 py-3.5">
-            <button
-              type="button"
-              onClick={triggerClose}
-              className="rounded-xl px-4 py-2 text-xs font-bold text-zinc-500 hover:bg-zinc-200/60 transition-colors cursor-pointer"
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#D60008] px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#B80007] active:scale-[0.98] transition-all cursor-pointer"
-            >
-              {isEditing ? (
-                <>
-                  <Check className="h-4 w-4" />
-                  Salvar Alterações
-                </>
-              ) : (
-                <>
-                  <Plus className="h-4 w-4" />
-                  Criar Pedido
-                </>
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-zinc-100 bg-zinc-50/70 px-5 py-3.5 sm:px-6">
+            <div>
+              {isEditing && editOrder && onDelete && (
+                !confirmDelete ? (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDelete(true)}
+                    className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Excluir
+                  </button>
+                ) : (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onDelete(editOrder.id);
+                        triggerClose();
+                      }}
+                      className="rounded-xl bg-[#D60008] px-3 py-2 text-xs font-bold text-white hover:bg-[#B80007] cursor-pointer"
+                    >
+                      Confirmar exclusão
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDelete(false)}
+                      className="rounded-xl px-2 py-2 text-xs font-semibold text-zinc-500 hover:bg-zinc-200/60 cursor-pointer"
+                    >
+                      Não
+                    </button>
+                  </div>
+                )
               )}
-            </button>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={triggerClose}
+                className="rounded-xl px-4 py-2 text-xs font-bold text-zinc-500 hover:bg-zinc-200/60 transition-colors cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#D60008] px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#B80007] active:scale-[0.98] transition-all cursor-pointer"
+              >
+                {isEditing ? (
+                  <>
+                    <Check className="h-4 w-4" />
+                    Salvar Alterações
+                  </>
+                ) : (
+                  <>
+                    <Plus className="h-4 w-4" />
+                    Criar Pedido
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </form>
       </div>
