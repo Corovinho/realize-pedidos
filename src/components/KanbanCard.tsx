@@ -1,11 +1,12 @@
 import React from 'react';
-import { Calendar, CheckCircle2, Clock, Flame, Ruler, User } from 'lucide-react';
+import { Calendar, CheckCircle2, Clock, Flame, Pencil, Ruler, User } from 'lucide-react';
 import { KanbanOrder, OrderCategory } from '../types/kanban';
 import { formatBRL, getDeliveryBadge, getPaymentStatus } from '../utils/kanbanHelpers';
 
 interface KanbanCardProps {
   order: KanbanOrder;
   onSelect: (order: KanbanOrder) => void;
+  onEdit: (order: KanbanOrder) => void;
   onDragStart: (e: React.DragEvent<HTMLDivElement>, orderId: string) => void;
 }
 
@@ -18,7 +19,12 @@ const SHORT_CATEGORY: Record<OrderCategory, string> = {
   Brindes: 'Brindes',
 };
 
-export const KanbanCard: React.FC<KanbanCardProps> = ({ order, onSelect, onDragStart }) => {
+export const KanbanCard: React.FC<KanbanCardProps> = ({
+  order,
+  onSelect,
+  onEdit,
+  onDragStart,
+}) => {
   const pay = getPaymentStatus(order);
   const delivery = getDeliveryBadge(order.dueDate, order.stage);
 
@@ -83,13 +89,27 @@ export const KanbanCard: React.FC<KanbanCardProps> = ({ order, onSelect, onDragS
       </div>
 
       {/* Main Content: Client & Order Title */}
-      <div className="mt-2.5">
-        <h3 className="text-[15px] font-bold leading-snug text-zinc-900 group-hover:text-[#D60008] transition-colors duration-150">
-          {order.clientName}
-        </h3>
-        <p className="mt-0.5 text-[13px] leading-relaxed text-zinc-600 line-clamp-2">
-          {order.title}
-        </p>
+      <div className="mt-2.5 flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h3 className="text-[15px] font-bold leading-snug text-zinc-900 group-hover:text-[#D60008] transition-colors duration-150">
+            {order.clientName}
+          </h3>
+          <p className="mt-0.5 text-[13px] leading-relaxed text-zinc-600 line-clamp-2">
+            {order.title}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onEdit(order);
+          }}
+          title="Editar pedido"
+          className="shrink-0 rounded-xl p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-800 transition-colors cursor-pointer"
+        >
+          <Pencil className="h-3.5 w-3.5" />
+        </button>
       </div>
 
       {/* Dimensions & Responsible subtle chips */}

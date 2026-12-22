@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Flame,
   MessageCircle,
+  Pencil,
   Plus,
   Printer,
   Ruler,
@@ -36,6 +37,7 @@ interface OrderDetailDrawerProps {
   order: KanbanOrder | null;
   teamMembers: string[];
   onClose: () => void;
+  onEdit: (order: KanbanOrder) => void;
   onUpdate: (orderId: string, patch: Partial<KanbanOrder>) => void;
   onDelete: (orderId: string) => void;
 }
@@ -44,6 +46,7 @@ export const OrderDetailDrawer: React.FC<OrderDetailDrawerProps> = ({
   order,
   teamMembers,
   onClose,
+  onEdit,
   onUpdate,
   onDelete,
 }) => {
@@ -214,6 +217,16 @@ export const OrderDetailDrawer: React.FC<OrderDetailDrawerProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => onEdit(order)}
+              title="Editar dados do pedido"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-100 px-3 py-1.5 text-xs font-bold text-zinc-800 hover:bg-zinc-200/80 active:scale-[0.98] transition-all cursor-pointer"
+            >
+              <Pencil className="h-3.5 w-3.5" />
+              Editar
+            </button>
+
             <button
               type="button"
               onClick={() => setShowPrintPreview(true)}

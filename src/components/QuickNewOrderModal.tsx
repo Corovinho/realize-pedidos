@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Flame, Plus, X } from 'lucide-react';
+import { Check, Flame, Plus, X } from 'lucide-react';
 import {
+  KANBAN_COLUMNS,
   KanbanOrder,
   KanbanStage,
   ORDER_CATEGORIES,
@@ -16,21 +17,26 @@ import { formatBRL } from '../utils/kanbanHelpers';
 
 interface QuickNewOrderModalProps {
   isOpen: boolean;
+  editOrder?: KanbanOrder | null;
   teamMembers: string[];
   nextCodeNumber: number;
   onClose: () => void;
   onCreate: (newOrder: KanbanOrder) => void;
+  onSaveEdit?: (orderId: string, patch: Partial<KanbanOrder>) => void;
 }
 
-type DepositChoice = 'zero' | 'half' | 'full';
+type DepositChoice = 'zero' | 'half' | 'full' | 'custom';
 
 export const QuickNewOrderModal: React.FC<QuickNewOrderModalProps> = ({
   isOpen,
+  editOrder,
   teamMembers,
   nextCodeNumber,
   onClose,
   onCreate,
+  onSaveEdit,
 }) => {
+  const isEditing = Boolean(editOrder);
   const [isClosing, setIsClosing] = useState(false);
   const [category, setCategory] = useState<OrderCategory>('Fachada & ACM');
   const [clientName, setClientName] = useState('');
@@ -39,27 +45,60 @@ export const QuickNewOrderModal: React.FC<QuickNewOrderModalProps> = ({
   const [dimensions, setDimensions] = useState('');
   const [dueDate, setDueDate] = useState(offsetDaysISO(3));
   const [responsible, setResponsible] = useState(teamMembers[0] || 'Equipe');
+  const [stage, setStage] = useState<KanbanStage>('fila');
   const [totalInput, setTotalInput] = useState('');
+  const [customPaidInput, setCustomPaidInput] = useState('');
   const [depositChoice, setDepositChoice] = useState<DepositChoice>('half');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodSimple>('PIX');
   const [urgent, setUrgent] = useState(false);
   const [notes, setNotes] = useState('');
 
   useEffect(() => {
-    if (isOpen) {
-      setIsClosing(false);
+    if (!isOpen) return;
+    setIsClosing(false);
+    if (editOrder) {
+      setCategory(editOrder.category);
+      setClientName(editOrder.clientName);
+      setClientPhone(editOrder.clientPhone);
+      setTitle(editOrder.title);
+      setDimensions(editOrder.dimensions);
+      setDueDate(editOrder.dueDate);
+      setResponsible(editOrder.responsible);
+      setStage(editOrder.stage);
+      setTotalInput(editOrder.totalValue > 0 ? String(editOrder.totalValue) : '');
+      setCustomPaidInput(String(editOrder.paidValue || 0));
+      setPaymentMethod(editOrder.paymentMethod);
+      setUrgent(Boolean(editOrder.urgent));
+      setNotes(editOrder.notes || '');
+
+      const t = editOrder.totalValue || 0;
+      const p = editOrder.paidValue || 0;
+      if (t <= 0 || p <= 0) {
+        setDepositChoice('zero');
+      } else if (p >= t - 0.5) {
+        setDepositChoice('full');
+      } else if (Math.abs(p - t / 2) <= 1) {
+        setDepositChoice('half');
+      } else {
+        setDepositChoice('custom');
+      }
+    } else {
+      setCategory('Fachada & ACM');
       setClientName('');
       setClientPhone('');
       setTitle('');
       setDimensions('');
       setDueDate(offsetDaysISO(3));
+      setResponsible(teamMembers[0] || 'Equipe');
+      setStage('fila');
       setTotalInput('');
+      setCustomPaidInput('0');
       setDepositChoice('half');
       setPaymentMethod('PIX');
       setUrgent(false);
       setNotes('');
     }
-  }, [isOpen]);
+  }, [isOpen, editOrder]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -82,6 +121,7 @@ export const QuickNewOrderModal: React.FC<QuickNewOrderModalProps> = ({
 
   const handleCategoryChange = (cat: OrderCategory) => {
     setCategory(cat);
+    if (isEditing) return;
     const matchMember =
       cat === 'Fachada & ACM'
         ? teamMembers.find((m) => m.includes('ACM'))
@@ -96,11 +136,37 @@ export const QuickNewOrderModal: React.FC<QuickNewOrderModalProps> = ({
   const totalVal = Math.max(0, Number(totalInput.replace(',', '.')) || 0);
   const halfVal = Number((totalVal / 2).toFixed(2));
   const paidVal =
-    depositChoice === 'full' ? totalVal : depositChoice === 'half' ? halfVal : 0;
+    depositChoice === 'full'
+      ? totalVal
+      : depositChoice === 'half'
+      ? halfVal
+      : depositChoice === 'custom'
+      ? Math.min(totalVal, Math.max(0, Number(customPaidInput.replace(',', '.')) || 0))
+      : 0;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!clientName.trim() || !title.trim()) return;
+
+    if (editOrder && onSaveEdit) {
+      onSaveEdit(editOrder.id, {
+        clientName: clientName.trim(),
+        clientPhone: clientPhone.trim(),
+        title: title.trim(),
+        category,
+        dimensions: dimensions.trim(),
+        dueDate: dueDate || todayISO(),
+        responsible,
+        stage,
+        totalValue: totalVal,
+        paidValue: paidVal,
+        paymentMethod,
+        urgent,
+        notes: notes.trim(),
+      });
+      triggerClose();
+      return;
+    }
 
     const autoStage: KanbanStage =
       depositChoice === 'zero' ? 'orcamento' : 'fila';
@@ -153,9 +219,13 @@ export const QuickNewOrderModal: React.FC<QuickNewOrderModalProps> = ({
       >
         <div className="flex shrink-0 items-center justify-between border-b border-zinc-100 px-6 py-3.5">
           <div>
-            <h2 className="text-lg font-extrabold text-zinc-900">Novo Pedido</h2>
+            <h2 className="text-lg font-extrabold text-zinc-900">
+              {isEditing ? `Editar Pedido ${editOrder?.code}` : 'Novo Pedido'}
+            </h2>
             <p className="text-xs text-zinc-400">
-              Preencha o básico e ele já entra direto no quadro
+              {isEditing
+                ? 'Atualize os dados do pedido e clique em salvar'
+                : 'Preencha o básico e ele já entra direto no quadro'}
             </p>
           </div>
           <button
@@ -169,6 +239,33 @@ export const QuickNewOrderModal: React.FC<QuickNewOrderModalProps> = ({
 
         <form onSubmit={handleSubmit} className="flex flex-1 flex-col overflow-hidden">
           <div className="flex-1 overflow-y-auto px-6 py-4 space-y-3.5">
+            {isEditing && (
+              <div>
+                <label className="mb-1.5 block text-xs font-bold text-zinc-500">
+                  Etapa no Kanban
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {KANBAN_COLUMNS.map((col) => {
+                    const active = stage === col.id;
+                    return (
+                      <button
+                        key={col.id}
+                        type="button"
+                        onClick={() => setStage(col.id)}
+                        className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                          active
+                            ? 'bg-zinc-900 text-white shadow-xs'
+                            : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200/80'
+                        }`}
+                      >
+                        <span className={`h-2 w-2 rounded-full ${col.dotColor}`} />
+                        {col.title}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           {/* Category Chips */}
           <div>
             <label className="mb-1.5 block text-xs font-bold text-zinc-500">
@@ -411,8 +508,17 @@ export const QuickNewOrderModal: React.FC<QuickNewOrderModalProps> = ({
               type="submit"
               className="inline-flex items-center gap-1.5 rounded-xl bg-[#D60008] px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#B80007] active:scale-[0.98] transition-all cursor-pointer"
             >
-              <Plus className="h-4 w-4" />
-              Criar Pedido
+              {isEditing ? (
+                <>
+                  <Check className="h-4 w-4" />
+                  Salvar Alterações
+                </>
+              ) : (
+                <>
+                  <Plus className="h-4 w-4" />
+                  Criar Pedido
+                </>
+              )}
             </button>
           </div>
         </form>

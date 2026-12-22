@@ -38,6 +38,7 @@ export const App: React.FC = () => {
   const [search, setSearch] = useState('');
   const [quickFilter, setQuickFilter] = useState<QuickFilter>('todos');
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+  const [editingOrderId, setEditingOrderId] = useState<string | null>(null);
   const [isNewModalOpen, setIsNewModalOpen] = useState(false);
   const [isCashOpen, setIsCashOpen] = useState(false);
   const [draggedOrderId, setDraggedOrderId] = useState<string | null>(null);
@@ -77,6 +78,11 @@ export const App: React.FC = () => {
   const selectedOrder = useMemo(
     () => state.orders.find((o) => o.id === selectedOrderId) || null,
     [state.orders, selectedOrderId]
+  );
+
+  const editingOrder = useMemo(
+    () => state.orders.find((o) => o.id === editingOrderId) || null,
+    [state.orders, editingOrderId]
   );
 
   const today = todayISO();
@@ -344,6 +350,7 @@ export const App: React.FC = () => {
                       key={order.id}
                       order={order}
                       onSelect={(o) => setSelectedOrderId(o.id)}
+                      onEdit={(o) => setEditingOrderId(o.id)}
                       onDragStart={handleDragStart}
                     />
                   ))}
@@ -367,17 +374,23 @@ export const App: React.FC = () => {
         order={selectedOrder}
         teamMembers={state.teamMembers}
         onClose={() => setSelectedOrderId(null)}
+        onEdit={(o) => setEditingOrderId(o.id)}
         onUpdate={handleUpdateOrder}
         onDelete={handleDeleteOrder}
       />
 
-      {/* Quick New Order Modal */}
+      {/* Quick New / Edit Order Modal */}
       <QuickNewOrderModal
-        isOpen={isNewModalOpen}
+        isOpen={isNewModalOpen || Boolean(editingOrder)}
+        editOrder={editingOrder}
         teamMembers={state.teamMembers}
         nextCodeNumber={state.nextCodeNumber}
-        onClose={() => setIsNewModalOpen(false)}
+        onClose={() => {
+          setIsNewModalOpen(false);
+          setEditingOrderId(null);
+        }}
         onCreate={handleCreateOrder}
+        onSaveEdit={handleUpdateOrder}
       />
 
       {/* Optional Simple Cash Summary Drawer */}
