@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Plus, Search, Wallet, X } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Plus, RefreshCw, Search, Wallet, X } from 'lucide-react';
 import { RealizeHeaderLockup } from './components/BrandAssets';
 import { KanbanCard } from './components/KanbanCard';
 import { OrderDetailDrawer } from './components/OrderDetailDrawer';
@@ -46,6 +46,52 @@ export const App: React.FC = () => {
   const [isCashOpen, setIsCashOpen] = useState(false);
   const [draggedOrderId, setDraggedOrderId] = useState<string | null>(null);
   const [dragOverStage, setDragOverStage] = useState<KanbanStage | null>(null);
+  const [syncingSiscom, setSyncingSiscom] = useState(false);
+  const [siscomConnected, setSiscomConnected] = useState(false);
+
+  const postSiscom = useCallback((payload: Record<string, unknown>) => {
+    fetch('/api/siscom', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }).catch(() => {
+      // mantém alteração otimista local em caso de queda momentânea
+    });
+  }, []);
+
+  const syncFromSiscom = useCallback(async (silent = false) => {
+    if (!silent) setSyncingSiscom(true);
+    try {
+      const res = await fetch('/api/siscom', { cache: 'no-store' });
+      if (!res.ok) return;
+      const json = await res.json();
+      if (json && Array.isArray(json.orders)) {
+        setSiscomConnected(true);
+        setState((prev) => ({
+          ...prev,
+          orders: json.orders,
+          expenses: Array.isArray(json.expenses) ? json.expenses : prev.expenses,
+          nextCodeNumber:
+            typeof json.nextCodeNumber === 'number'
+              ? Math.max(prev.nextCodeNumber, json.nextCodeNumber)
+              : prev.nextCodeNumber,
+          isSampleData: false,
+        }));
+      }
+    } catch {
+      // fallback silencioso para localStorage
+    } finally {
+      if (!silent) setSyncingSiscom(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    syncFromSiscom(false);
+    const timer = window.setInterval(() => {
+      syncFromSiscom(true);
+    }, 30000);
+    return () => window.clearInterval(timer);
+  }, [syncFromSiscom]);
 
   useEffect(() => {
     try {
@@ -137,10 +183,18 @@ export const App: React.FC = () => {
   );
 
   const handleUpdateOrder = (orderId: string, patch: Partial<KanbanOrder>) => {
-    setState((prev) => ({
-      ...prev,
-      orders: prev.orders.map((o) => (o.id === orderId ? { ...o, ...patch } : o)),
-    }));
+    let fullOrder: KanbanOrder | undefined;
+    setState((prev) => {
+      const nextOrders = prev.orders.map((o) => {
+        if (o.id === orderId) {
+          fullOrder = { ...o, ...patch };
+          return fullOrder;
+        }
+        return o;
+      });
+      return { ...prev, orders: nextOrders };
+    });
+    postSiscom({ action: 'update_order', orderId, patch, fullOrder });
   };
 
   const handleCreateOrder = (newOrder: KanbanOrder) => {
@@ -149,6 +203,7 @@ export const App: React.FC = () => {
       orders: [newOrder, ...prev.orders],
       nextCodeNumber: prev.nextCodeNumber + 1,
     }));
+    postSiscom({ action: 'create_order', order: newOrder });
   };
 
   const handleDeleteOrder = (orderId: string) => {
@@ -158,6 +213,7 @@ export const App: React.FC = () => {
     }));
     if (selectedOrderId === orderId) setSelectedOrderId(null);
     if (editingOrderId === orderId) setEditingOrderId(null);
+    postSiscom({ action: 'delete_order', orderId });
   };
 
   const handleAddExpense = (exp: SimpleExpense) => {
@@ -165,6 +221,7 @@ export const App: React.FC = () => {
       ...prev,
       expenses: [exp, ...prev.expenses],
     }));
+    postSiscom({ action: 'add_expense', expense: exp });
   };
 
   const handleRemoveExpense = (id: string) => {
@@ -172,6 +229,7 @@ export const App: React.FC = () => {
       ...prev,
       expenses: prev.expenses.filter((e) => e.id !== id),
     }));
+    postSiscom({ action: 'remove_expense', id });
   };
 
   const handleClearSamples = () => {
@@ -327,6 +385,23 @@ export const App: React.FC = () => {
               }`}
             >
               <Search className="h-4 w-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => syncFromSiscom(false)}
+              disabled={syncingSiscom}
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-zinc-700/80 bg-zinc-800/80 px-2.5 text-xs font-semibold text-zinc-200 hover:bg-zinc-700/80 active:scale-[0.98] transition-all sm:h-auto sm:px-3 sm:py-2 cursor-pointer disabled:opacity-50"
+              title="Sincronizar agora com o SISCOM (a partir de 21/12/2026)"
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${
+                  siscomConnected ? 'text-emerald-400' : 'text-zinc-400'
+                } ${syncingSiscom ? 'animate-spin' : ''}`}
+              />
+              <span className="hidden md:inline">
+                {siscomConnected ? 'SISCOM' : 'Sincronizar'}
+              </span>
             </button>
 
             <button
